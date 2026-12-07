@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课账 · 课时工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap bar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>课账</div>
+    <span class="division">课时管理</span><span id="connection" class="connection">正在连接</span>
+  </div></header>
+  <main class="wrap">
+    <div class="mast"><div><h1>课时工作台</h1><p>查看订单课时，处理核销、争议与退款。</p></div>
+      <div class="roles" role="group" aria-label="演示操作身份"><button data-role="student" aria-pressed="true">学生</button><button data-role="teacher" aria-pressed="false">教师</button><button data-role="admin" aria-pressed="false">管理员</button></div>
+    </div>
+    <div class="toolbar"><label for="orders">当前订单</label><select id="orders" disabled><option>正在读取…</option></select><button id="refresh" class="quiet">刷新</button></div>
+    <div id="feedback" role="status" aria-live="polite" hidden></div>
+    <div class="layout">
+      <div class="primary">
+        <section class="balance"><div class="section-title"><h2>课时余额</h2><span id="order-status" class="balance-status">—</span></div>
+          <div class="balance-main"><div><span id="remaining" class="big">—</span><span class="unit">节</span></div><div id="available" class="available">—</div></div>
+          <div class="meter" aria-hidden="true"><i id="free-bar"></i><i id="reserved-bar"></i></div>
+          <div class="metrics"><div>购买总量<strong id="total">—</strong></div><div>已核销<strong id="used">—</strong></div><div>已预留<strong id="reserved">—</strong></div><div>已退课时<strong id="refunded">—</strong></div></div>
+        </section>
+        <section class="card"><div class="section-title"><h2>课节记录</h2><span id="lesson-count" class="count">—</span></div>
+          <div class="table-scroll"><table><thead><tr><th>课节编号</th><th>核销状态</th><th>当前操作</th></tr></thead><tbody id="records"></tbody></table></div>
+          <p class="empty" id="empty">正在读取课节记录…</p>
+        </section>
+      </div>
+      <aside>
+        <section class="card"><div class="section-title"><h2>订单操作</h2><span id="role-label" class="count">学生</span></div>
+          <div class="pad"><dl><div><dt>课时单价</dt><dd id="price">—</dd></div><div><dt>已退款额</dt><dd id="paid-back">—</dd></div></dl>
+          <div id="actions"></div></div>
+        </section>
+        <section class="card"><div class="section-title"><h2>演示账户</h2></div><div class="pad" id="accounts"><p>正在读取账户…</p></div></section>
+        <section id="register-card" class="card" hidden><div class="section-title"><h2>登记新课时包</h2></div><form id="register" class="pad stack">
+          <label>订单编号<input name="orderId" required placeholder="如 ORDER-002"></label>
+          <div class="pair"><label>总课时（节）<input name="totalLessons" type="number" min="1" step="1" required></label><label>单价（元）<input name="price" type="number" min="0.01" step="0.01" required></label></div>
+          <p>使用上方演示学生和教师账户登记。</p><button class="solid">登记课时包</button>
+        </form></section>
+      </aside>
+    </div>
+  </main>
+</body></html>
