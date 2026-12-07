@@ -1,30 +1,38 @@
-% 编译说明（项目根目录）：xelatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/course-package-report.tex
-% 需要 TeX Live 中的 XeLaTeX、ctex 和 Fandol 字体。附录直接读取合约源文件。
+% 在项目根目录执行两次下方命令。
+% xelatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/course-package-report.tex
+% 合约附录直接读取项目源码，各演示图读取 docs/figures 下的截图。
 \documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
-\usepackage[top=25mm,bottom=25mm,left=25mm,right=25mm,headheight=24pt]{geometry}
-\usepackage{array,booktabs,tabularx,xcolor,fancyhdr,listings}
+\usepackage[top=24mm,bottom=25mm,left=25mm,right=25mm,headheight=24pt]{geometry}
+\usepackage{array,booktabs,tabularx,xcolor,fancyhdr,listings,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[unicode,hidelinks]{hyperref}
+\graphicspath{{docs/figures/}{figures/}}
 
 \definecolor{Ink}{HTML}{192B3C}
 \definecolor{Accent}{HTML}{174D61}
 \definecolor{Muted}{HTML}{4B5D69}
 \definecolor{Rule}{HTML}{BFCED5}
 \definecolor{Pale}{HTML}{EEF4F6}
+\definecolor{Amber}{HTML}{765629}
+\definecolor{PaleAmber}{HTML}{FBF3E7}
 \color{Ink}
-\setlength{\parskip}{0.27em}
-\setlength{\parindent}{2em}
-\linespread{1.25}
+\linespread{1.22}
 \raggedbottom
-\renewcommand{\arraystretch}{1.28}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{2em}
+\renewcommand{\arraystretch}{1.34}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\tabhead}[1]{\textbf{\color{Accent}#1}}
-\newcommand{\lead}[1]{\par\noindent{\large\sffamily\bfseries\color{Accent}#1}\par\medskip}
+\newcommand{\lead}[1]{\par\noindent{\large\sffamily\bfseries\color{Accent}#1}\par\smallskip}
+\newcommand{\figurecaption}[2]{\par\smallskip\noindent{\small\color{Muted}\textbf{图 #1}\quad #2}\par\medskip}
+\newcommand{\screenshot}[2]{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}}
+
 \ctexset{
   section={format=\Large\sffamily\bfseries\color{Accent},name={第,章},number=\chinese{section},
-    aftername=\quad,beforeskip=0pt,afterskip=0.8em},
-  subsection={format=\large\sffamily\bfseries\color{Accent},beforeskip=1.5em,afterskip=0.45em}
+    aftername=\quad,beforeskip=0pt,afterskip=0.85em},
+  subsection={format=\large\sffamily\bfseries\color{Accent},beforeskip=1.35em,afterskip=0.45em}
 }
 \pagestyle{fancy}
 \fancyhf{}
@@ -32,235 +40,283 @@
 \fancyhead[R]{\small\sffamily\color{Muted}课程预付费与服务保障}
 \fancyfoot[C]{\small\sffamily\color{Muted}\thepage}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height 0.5pt\hfill}}
-\hypersetup{pdftitle={基于智能合约的在线课程课时登记与核销系统}}
+\hypersetup{pdftitle={基于智能合约的在线课程交付与退款保障系统}}
 
 \lstdefinelanguage{Solidity}{
-  morekeywords={address,bool,bytes,calldata,constructor,contract,emit,error,event,
-    external,false,function,if,immutable,indexed,mapping,pragma,private,public,
-    return,returns,revert,solidity,storage,string,true,uint256,view},
+  morekeywords={address,bool,bytes,calldata,constructor,contract,emit,enum,error,event,
+    external,false,function,if,immutable,indexed,mapping,memory,modifier,pragma,private,public,
+    return,returns,revert,solidity,storage,string,struct,true,type,uint256,view},
   sensitive=true,morecomment=[l]{//},morestring=[b]"
 }
 \lstset{
-  language=Solidity,basicstyle=\ttfamily\fontsize{8.0}{10.5}\selectfont,
+  language=Solidity,basicstyle=\ttfamily\fontsize{8.0}{10.4}\selectfont,
   keywordstyle=\bfseries\color{Accent},commentstyle=\color{Muted},showstringspaces=false,
   numbers=left,numberstyle=\scriptsize\color{Muted},numbersep=9pt,xleftmargin=18pt,
   keepspaces=true,columns=fullflexible,breaklines=true,breakatwhitespace=true,
-  aboveskip=1.1em,belowskip=0.5em
+  aboveskip=0.9em,belowskip=0.4em
+}
+\tikzset{
+  mainbox/.style={draw=Rule,fill=Pale,rounded corners=2pt,align=center,
+    text width=#1,minimum height=12mm,inner sep=3mm,font=\small\sffamily},
+  auditbox/.style={mainbox=#1,draw=Amber!45,fill=PaleAmber},
+  flow/.style={-{Latex[length=2.1mm,width=1.5mm]},draw=Accent,thick},
 }
 
 \begin{document}
 
 \noindent{\small\sffamily\bfseries\color{Accent}期末课程报告\enspace｜\enspace 选题 04 课程预付费与服务保障}\par
-\vspace{1.1em}
-\noindent{\fontsize{29}{42}\selectfont\sffamily\bfseries 基于智能合约的在线课程\\课时登记与核销系统}\par
-\vspace{1.1em}
+\vspace{1.4em}
+\noindent{\fontsize{30}{44}\selectfont\sffamily\bfseries 基于智能合约的在线课程\\交付与退款保障系统}\par
+\vspace{0.9em}
 {\color{Rule}\noindent\rule{\linewidth}{0.6pt}}\par
 \vspace{0.9em}
 
 \lead{摘要}
-在线语言课程以课时包交付时，学员需要核对剩余课时，平台需要识别重复登记，教师需要在授课后留下可核对的核销记录。本项目用 Solidity 实现课程包登记、单节课时核销及状态查询。平台管理员将经链下确认的订单登记到本地测试链，指定教师在授课完成后提交单节核销，学员按订单查询课时余额和指定课节的核销状态。合约用订单编号识别课时包，用订单编号和课节编号的组合防止重复核销。项目在 Hardhat 本地网络用虚构数据验证正常交付、权限限制和异常回滚。
+在线一对一语言课以预付课时包交付时，单方消课会使学员难以及时核对记录，待处理消课和退款同时发生也会影响剩余课时的计算。本项目在 Solidity 合约内登记已确认的虚构课程订单。教师提交授课记录时预留一节可用课时，学员确认后才正式核销。学员可对记录提出异议，由管理员裁决扣课或释放预留。待处理课节全部结清后，学员可申请按剩余课时退款，合约冻结当前订单并保存审批结果。交互网页和脚本分别调用本地 Hardhat 链，自动化测试覆盖正常交付、异议、退款和越权操作。
 
-\noindent\textbf{关键词}\quad 智能合约、在线课程、课时核销、Solidity、Hardhat
+\noindent\textbf{关键词}\quad 智能合约、课程交付、双向确认、退款审核、Hardhat
 
-\vspace{1.7em}
-\section{业务背景与目标}
+\vspace{1.45em}
+\section{业务背景与项目目标}
 
-课程材料将在线课时包列为“课程预付费与服务保障”场景，描述了购买、余额展示、授课后核销及进度查看的业务流程 [1, 2]。本项目聚焦固定教师的一对一在线语言课程，取订单确认之后和课程交付期间的两个相互关联的环节进行实现。
+课程资料将“课程预付费与服务保障”列为参考场景，涵盖课程购买、余额展示、授课后核销、退款审核及交付进度查询 [1, 2]。本项目面向固定教师的一对一在线语言课，使用已经完成链下支付确认的课时订单模拟后续交付。
 
-若平台、教师与学员各自保存课时记录，重复提交或同步不及时可能引发余额差异，事后也需要逐条排查。课时包登记把订单初始课时保存为各方可查询的共同记录，单节核销由合约按统一规则更新余额并产生事件。学员可以核对当前课时余额，也可以查明某个课节编号是否已核销。
+教师提交和学员确认之间存在时间差。若合约在教师提交时直接扣课，学员提出异议后需要额外纠正余额。若提交时完全不占用余额，多个待确认课节又可能争用同一节课，退款读到的余额也可能变化。为处理这两种情况，系统将课时预留和正式扣课分开记录，以订单冻结状态固定退款审核期间的计算依据。
 
 \subsection{实现范围}
 
-课程购买、支付结果确认、排课、授课及出勤确认在链下完成。链上负责登记确认后的课程包及处理教师提交的核销交易。退款、换教师、核销更正和支付结算留在链下业务流程。本课程原型验证登记到交付的课时记录。
+链上处理开包登记、课节提交、学员确认或异议、管理员裁决和退款审批。订单号、课节号和参与地址关联各步结果，学员可核对待处理课节、可用量、已用量和已退量。实际购买、支付、排课、出勤核验、争议证据与资金退付由平台在链下完成。
 
 \clearpage
-\section{业务流程与参与角色}
+\section{系统架构与角色权限}
 
-平台确认虚构订单后，将订单编号、学员地址、教师地址和总课时登记到链上。教师按排课系统分配的课节编号提交核销。学员查询余额和相应课节的核销状态。
-
-\vspace{1.0em}
-\noindent\begin{tabularx}{\linewidth}{@{}P{26mm}P{28mm}Y@{}}
-\toprule
-\tabhead{阶段} & \tabhead{执行位置} & \tabhead{输入、处理和可观察结果}\\
-\midrule
-确认订单 & 链下 & 学员完成购买，平台确认订单与支付结果，确定学员、教师与购买课时。\\
-登记课程包 & 链上 & 管理员登记订单，合约设置初始余额并发出 \code{PackageRegistered}。\\
-完成单次授课 & 链下 & 课程安排及出勤由平台管理，排课系统给课程分配同包唯一的课节编号。\\
-核销单节课时 & 链上 & 指定教师提交订单编号与课节编号，合约执行检查、扣减并发出 \code{LessonConsumed}。\\
-核对交付进度 & 链上查询 & 查询总课时、剩余课时和指定课节是否已核销，已用课时等于总课时减去剩余课时。\\
-\bottomrule
-\end{tabularx}
-
-\subsection{角色与权限}
-
-\noindent\begin{tabularx}{\linewidth}{@{}P{30mm}Y Y@{}}
-\toprule
-\tabhead{角色} & \tabhead{链下职责} & \tabhead{链上权限}\\
-\midrule
-平台管理员 & 确认订单、分配教师并录入登记数据。 & 部署者在构造时取得管理员权限，只有该地址可登记课程包。\\
-课程包教师 & 授课后依据排课记录提交课节编号。 & 仅被登记为该订单教师的地址可核销相应课时。\\
-学员 & 购买课时、确认授课情况和查询交付进度。 & 学员地址用于记录归属。查询开放，学员身份本身不授予写权限。\\
-其他账户 & 可依据订单号查阅公开的课程包状态。 & 可调用查询。写入时分别按管理员地址或指定教师地址检查。\\
-\bottomrule
-\end{tabularx}
-
-\subsection{链上与链下的数据分工}
-
-链上保留业务编号、参与地址、总量、余额和核销标记。姓名、联系方式、支付明细、排课时间和教学内容留在链下。订单和课节编号采用不含个人信息的稳定标识，用于关联链下记录和链上状态。
-
-\clearpage
-\section{合约状态与业务规则}
-
-合约把课程包和课节核销状态分开存储。订单编号全局唯一，课节编号在所属订单内唯一。不同订单可独立使用相同课节编号。字符串按传入值匹配，业务系统需要为同一订单和课节持续使用相同的编号。
-
-\vspace{0.8em}
-\noindent\begin{tabularx}{\linewidth}{@{}P{46mm}Y@{}}
-\toprule
-\tabhead{字段或映射} & \tabhead{含义与约束}\\
-\midrule
-\code{admin} & 部署者地址，写入后不可变。\\
-\code{packages[orderId]} & 记录学员、教师、总课时和剩余课时。学员地址为零表示该订单未登记，因为登记要求学员和教师地址均为非零。\\
-\code{consumedLessons} & 以订单编号和课节编号两级索引记录核销状态。登记后，未写入的课节状态初始为 \code{false}，成功核销后为 \code{true}。\\
-\bottomrule
-\end{tabularx}
-
-\subsection{状态转换}
-
-\noindent\begin{tabularx}{\linewidth}{@{}P{27mm}P{37mm}Y@{}}
-\toprule
-\tabhead{当前状态} & \tabhead{触发条件} & \tabhead{处理后的状态}\\
-\midrule
-未登记 & 管理员用有效且未使用的订单编号登记。 & 写入课程包，余额等于总课时。\\
-已登记、可核销 & 指定教师提交非空且未用过的课节编号，余额大于零。 & 标记该课节已核销，余额减一。余量大于零时继续可核销，余量为零时进入用尽状态。\\
-已登记、已用尽 & 指定教师提交新的课节编号。 & 交易以 \code{NoRemainingLessons} 回滚，该新课节保持未核销。\\
-任意 & 查询课程包或核销状态。 & 已登记订单返回查询值，非法输入或未登记订单按接口规则回滚。\\
-\bottomrule
-\end{tabularx}
-
-\subsection{跨交易一致性}
-
-任意已登记订单的余额始终介于零与总课时之间。一次成功核销同时写入课节标记和新余额，二者在同一笔交易内提交。余额减少的数量等于该订单已成功核销的课节数。重复或非法请求触发回滚，原有标记和余额保持原值。相同课节的两笔交易即使连续进入本地链，后一笔也会读取先前已提交的标记。
-
-\clearpage
-\section{合约功能与交互接口}
-
-\subsection{课程包登记}
-
-\noindent\code{registerPackage(orderId, student, teacher, totalLessons)}
-
-函数先比较调用者与部署时的管理员地址，再检查订单编号非空、学员与教师地址非零、总课时大于零，以及该订单尚未登记。校验通过时合约一次写入四个字段，初始剩余课时取总课时，并发出包含订单编号、学员地址、教师地址和总课时的事件。登记时指定的教师用于后续所有核销权限检查。
-
-\subsection{单节课时核销}
-
-\noindent\code{consumeLesson(orderId, lessonId)}
-
-函数先验证订单编号及订单存在状态，再检查课节编号、调用者地址、重复核销状态和剩余课时。通过检查后保存课节标记，扣减固定的一节课时，发出包含订单编号、课节编号和新余额的事件。调用者不能指定扣减量。若课程已用尽且提交的是已核销课节，会先得到重复核销错误，因为合约先检查课节标记。
-
-\subsection{状态查询与事件}
-
-\noindent\begin{tabularx}{\linewidth}{@{}P{64mm}Y@{}}
-\toprule
-\tabhead{接口} & \tabhead{返回值与失败条件}\\
-\midrule
-\code{getPackage(orderId)} & 返回学员地址、教师地址、总课时和剩余课时。空订单编号或未登记订单触发回滚。\\
-\code{isLessonConsumed(orderId,}\newline\code{lessonId)} & 返回该课节是否已核销。已登记订单中尚未核销的非空编号返回 \code{false}。空订单编号、未登记订单或空课节编号触发回滚。\\
-\bottomrule
-\end{tabularx}
+项目用同一份 Solidity 合约验证课时和退款规则。自动化测试、命令行脚本与网页各自从正常调用入口运行合约。浏览器通过本地 HTTP 服务访问网页对应的 Hardhat 网络，服务使用本地演示账户签名、发送交易并查询合约状态。
 
 \vspace{0.6em}
-查询函数为 \code{view}，由应用通过只读调用获得当前状态。交易回执中的事件可作为交互记录，与查询结果相互核对。登记事件为订单提供初始课时，核销事件保留每次成功扣减后的余额，因此演示脚本可以分别检查交易是否成功与链上状态是否更新。
+\noindent\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[mainbox=35mm] (web) at (-4.8,0) {浏览器网页\\余额、课节、退款};
+  \node[mainbox=35mm] (http) at (0,0) {本地 HTTP 服务\\账户签名与调用};
+  \node[mainbox=35mm] (evm) at (4.8,0) {Hardhat 本地链\\状态、回执、事件};
+  \draw[flow] (web.east) -- (http.west);
+  \draw[flow] (http.east) -- (evm.west);
+  \node[mainbox=35mm] (test) at (-4.8,-2.1) {交互脚本与测试\\各自运行与部署};
+  \node[mainbox=83mm] (spec) at (2.4,-2.1) {Hardhat 本地网络\\分别部署合约并验证同一套业务规则};
+  \draw[flow] (test.east) -- (spec.west);
+\end{tikzpicture}}
+\figurecaption{1}{本地交互与测试架构。网页服务和命令行运行分别持有自己的链上状态。}
 
-\clearpage
-\section{自动化测试设计}
+通过 \code{POST /api/action} 发起交易，服务在交易确认后返回哈希。
 
-在 Hardhat 内置本地网络每次重新部署合约，使用互相独立的管理员、学员、教师和其他账户执行测试。权限用例令同一外部账户成为另一订单的教师，验证核销授权精确到订单。异常交易断言具体自定义错误，并通过后续查询核对失败后的状态。
+通过 \code{GET /api/state} 在同一区块高度读取订单、课节事件和课节状态。
 
-\vspace{0.8em}
-\noindent\begin{tabularx}{\linewidth}{@{}P{40mm}Y@{}}
+\subsection{参与者与写操作}
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{27mm}P{47mm}Y@{}}
 \toprule
-\tabhead{测试用例} & \tabhead{输入与验证依据}\\
+\tabhead{角色} & \tabhead{链下职责} & \tabhead{链上授权}\\
 \midrule
-登记及连续核销 & 登记十节课，连续核销三个不同课节。登记与核销事件的参数正确，余额依次为 9、8、7，三个课节标记为真，未核销课节标记为假。\\
-重复核销 & 对已核销课节再次发起交易。返回 \code{LessonAlreadyConsumed}，原记录与余额不发生第二次变化。\\
-非管理员登记 & 学员、教师以及其他账户依次尝试登记。返回 \code{Unauthorized}，尝试登记的订单仍不存在。\\
-非指定教师核销 & 管理员、学员和另一订单的教师依次尝试核销。返回 \code{Unauthorized}，余额仍为 10，目标课节未核销。\\
-重复登记订单 & 已使用一节课后，管理员以同一订单号提交新参与者与新总量。返回 \code{PackageAlreadyRegistered}，原参与者、总量、余额及课节标记保持原值。\\
-余额用尽 & 一节课订单在第一次核销后归零，新的课节收到 \code{NoRemainingLessons}，余额保持零，新课节未核销。\\
-非法登记参数 & 覆盖空订单编号、空地址及零课时，分别匹配 \code{EmptyOrderId}、\code{ZeroAddress} 与 \code{InvalidTotalLessons}。\\
-非法核销参数 & 验证空订单编号、空课节编号及未知订单触发回滚，并检查未知订单的两个查询入口。\\
-订单之间隔离 & 两个订单内使用相同的课节编号，分别更新各自的核销标记和余额。\\
+管理员 & 核对订单、处理争议和跟进资金退付。 & 由部署者担任，可登记订单、裁决异议和审核退款。\\
+指定教师 & 授课后按排课系统的固定编号申报课节。 & 只有订单绑定的教师可向该订单提交课节。\\
+订单学员 & 核对出勤和交付，决定是否申请退款。 & 只有订单绑定的学员可确认该订单的课节、提出异议和申请退款。\\
+查询账户 & 使用订单编号，按需结合课节编号核对记录。 & 订单快照和课节状态为公开查询。写交易按实际调用者地址授权。\\
 \bottomrule
 \end{tabularx}
 
-\subsection{通过标准}
+\subsection{数据与环境边界}
 
-正常交易应产生参数正确的事件，后续查询应与事件中的余额一致。异常交易应返回用例指定的自定义错误，失败前后的课程包和课节状态应保持一致。合约错误名使测试和演示可以直接区分权限失败、重复提交与课时用尽。
+链上公开地址、业务编号、课时和退款状态。平台保管真实身份、支付凭据、上课记录和争议证据，链上抉择由相应角色提交。网页角色切换对应 Hardhat 本地签名账户，仅用于演示。网页进程为本地临时链提供运行环境，重启后重新部署实例。
 
 \clearpage
-\section{运行步骤与演示记录}
+\section{业务流程与状态转换}
 
-\subsection{本地运行方法}
+管理员开包后，不同课节可按独立编号进入处理。确认或裁决会结束单个课节的占用。退款审批按订单冻结，只有待处理课节已经处理完毕且存在剩余课时才可发起。
 
-运行环境为 Node.js 22.14.0、npm 10.9.2、Hardhat 2.28.0 和 Solidity 0.8.28。Hardhat 从项目依赖加载指定版本的 Solidity 编译器。项目根目录依次运行以下命令。
+\vspace{0.5em}
+\noindent\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[mainbox=55mm] (reg) at (0,0) {管理员登记订单\\订单进入可服务状态};
+  \node[mainbox=55mm] (sub) at (0,-1.95) {教师提交课节\\预留一节可用课时};
+  \node[mainbox=49mm] (ok) at (-3.95,-4) {学员确认\\释放预留并正式扣课};
+  \node[auditbox=49mm] (dis) at (3.95,-4) {学员提出异议\\维持预留并等待管理员};
+  \node[auditbox=49mm] (resolve) at (3.95,-5.9) {管理员裁决\\认可则扣课，撤销则释放};
+  \node[mainbox=56mm] (elig) at (0,-7.9) {待处理课节全部结清\\剩余大于零时可申请退款};
+  \node[auditbox=56mm] (refund) at (0,-9.75) {退款待审核\\冻结订单的课节操作};
+  \node[mainbox=49mm] (approve) at (-3.95,-11.75) {管理员批准\\保存已退数据并关闭订单};
+  \node[mainbox=49mm] (deny) at (3.95,-11.75) {管理员驳回\\解除冻结并恢复课程服务};
+  \draw[flow] (reg) -- (sub);
+  \draw[flow] (sub.south) -- ++(0,-0.32) -| (ok.north);
+  \draw[flow] (sub.south) -- ++(0,-0.32) -| (dis.north);
+  \draw[flow] (dis) -- (resolve);
+  \draw[flow] (ok.south) |- (elig.west);
+  \draw[flow] (resolve.south) |- (elig.east);
+  \draw[flow] (elig) -- (refund);
+  \draw[flow] (refund.south) -- ++(0,-0.32) -| (approve.north);
+  \draw[flow] (refund.south) -- ++(0,-0.32) -| (deny.north);
+\end{tikzpicture}}
+\figurecaption{2}{从订单登记到课节确认、异议裁决及退款处理的主要状态转换。}
+
+\subsection{交互决策}
+
+学员可对不同课节逐节确认。记录进入争议状态后由管理员决定是否认可提交。退款审核驳回后，学员和教师可以继续处理课程，符合条件时学员可以再次申请退款。审批成功后仍可查询该订单与先前完成的消课记录。
+
+\clearpage
+\section{合约数据与一致性规则}
+
+合约以订单编号查找课程包，以订单编号和课节编号的组合查找单节记录。编号按原值匹配，排课系统应在操作重试时使用相同编号。
+
+\vspace{0.55em}
+\noindent\begin{tabularx}{\linewidth}{@{}P{41mm}Y@{}}
+\toprule
+\tabhead{项} & \tabhead{存储内容与作用}\\
+\midrule
+角色与初始数量 & 管理员地址由部署者确定。订单包含学员和教师地址、购买总课时与每节价格。单价以整数分保存。登记校验总价乘积能用合约的整数类型表示。\\
+剩余、预留与已退 & 剩余课时包含仍在预留的课时。学员确认和认可提交的裁决减少剩余量。退款批准后将获批数量记入已退课时，并保存以分表示的退款金额。\\
+订单状态 & \code{Active} 可进行交付。\code{RefundPending} 保持冻结并等待审批。\code{Closed} 表示退款审核已批准、订单关闭。\\
+课节状态 & \code{None} 表示编号未使用。\code{Submitted} 已提交且待学员处理。\code{Disputed} 待管理员裁决。\code{Consumed} 代表正式核销，\code{Cancelled} 代表被撤销且仍保留记录。\\
+\bottomrule
+\end{tabularx}
+
+\subsection{课时数量规则}
+
+\begin{center}
+\begin{tabular}{@{}rl@{}}
+可用课时 & $=\;$ 剩余课时 $-$ 预留课时\\
+已核销课时 & $=\;$ 总课时 $-$ 剩余课时 $-$ 已退课时\\
+批准退款金额（分） & $=\;$ 获批的课时数 $\times$ 每节价格（分）
+\end{tabular}
+\end{center}
+
+教师提交课节时，可用量必须至少为一。提交把可用量转入预留，同一次课节因此不会被重复分配。学员确认或管理员认可提交时，合约同时扣减剩余与预留。管理员撤销时，合约减少预留，剩余量保留。两种终结状态都留下原编号记录，后续提交仍会检查该编号是否已使用。
+
+\subsection{冻结、审批与历史记录}
+
+学员发起退款前需要结清占用，并保证尚有课时可退。退款申请冻结订单，合约禁止继续提交课节。审批批准后将剩余量置零并记录已退数量及金额，历史已核销量仍由上式计算。审批驳回仅解除冻结，课时余额恢复可用。合约将申请数量和金额写入申请事件，将审批结论写入审批事件。权限、状态或参数检查失败会回滚交易，其他账户可再次查询所涉及的订单与课节状态。
+
+\clearpage
+\section{合约接口与网页交互}
+
+每个写入口都以调用者在链上的地址验证权限。在本地网页切换角色选择相应的本地演示账户，交易通过 HTTP 服务发给合约，界面在收到回执后查询更新。课程包与课节查询可独立执行。
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{75mm}P{19mm}Y@{}}
+\toprule
+\tabhead{合约入口} & \tabhead{发起者} & \tabhead{业务作用}\\
+\midrule
+\code{registerPackage(orderId,}\newline\code{student, teacher, totalLessons,}\newline\code{unitPriceCents)} & 管理员 & 登记订单、参与地址、购买课时及单价。\\
+\code{submitLesson(orderId, lessonId)} & 指定教师 & 校验编号与余额，提交课节并预留一节。\\
+\code{confirmLesson(orderId, lessonId)} & 订单学员 & 确认待处理课节，完成正式核销。\\
+\code{disputeLesson(orderId, lessonId)} & 订单学员 & 将待确认课节提交管理员裁决。\\
+\code{resolveDispute(orderId,}\newline\code{lessonId, charge)} & 管理员 & 判定扣课或撤销记录并释放预留。\\
+\code{requestRefund(orderId)} & 订单学员 & 提交全额退还剩余课时的申请，进入冻结。\\
+\code{reviewRefund(orderId, approve)} & 管理员 & 批准后关单并保存已退量，驳回后恢复服务。\\
+\code{getPackage(orderId)} & 公开 & 按订单号返回参与者、课时计数、单价、状态与退款结果。\\
+\code{getLessonStatus(orderId, lessonId)} & 公开 & 按订单号与课节号返回已有状态，未用编号返回 \code{None}。\\
+\bottomrule
+\end{tabularx}
+
+\subsection{交易回执与可查询状态}
+
+\code{LessonSubmitted}、\code{LessonDisputed} 和 \code{DisputeResolved} 分别记录课节提交、异议及裁决。裁决事件的布尔值表示管理员是否认可扣课。
+
+查询函数 \code{isLessonConsumed} 返回该课节是否已正式核销。
+
+\clearpage
+\section{自动化测试与结果}
+
+自动化用例使用本地 Hardhat 测试网络和不同签名账户。正常路径核对事件及状态，异常路径断言错误，例如越权的 \code{Unauthorized}、预留用尽的 \code{NoRemainingLessons} 及冻结后的 \code{InvalidPackageStatus}。
+
+\noindent\textbf{实测结果}\quad \code{npm test} 的 15 项用例全部通过，见图 3。\par
+\vspace{0.55em}
+\noindent\begin{tabularx}{\linewidth}{@{}P{36mm}Y@{}}
+\toprule
+\tabhead{验证组} & \tabhead{检查项}\\
+\midrule
+订单登记及权限 & 管理员登记并查询初始值。拒绝重复订单、非法参数与越权账户。\\
+预留与确认 & 教师提交先预留，学员确认再正式扣课。重复课节和超出可用量的提交回滚。\\
+异议与裁决 & 异议期间保留预留。认可提交完成消课，撤销后恢复可用量。\\
+退款冻结与审批 & 有待处理课节时拒绝退款申请，待审期间暂停交付。验证批准关单和驳回恢复。\\
+订单与角色隔离 & 用多账户验证权限，用不同订单验证同编号课节的状态各自独立。\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.8em}
+\noindent\makebox[\linewidth][c]{\screenshot{test-terminal.png}{118mm}}
+\figurecaption{3}{项目根目录运行 \code{npm test} 的终端实录。}
+
+\clearpage
+\section{本地复跑与命令行演示}
+
+\subsection{准备与运行}
+
+安装 Node.js 与 npm 后，在项目根目录执行以下命令。Hardhat 从已安装依赖读取项目锁定的 Solidity 编译器。测试和演示脚本分别在自己的本地测试链运行。网页进程加载同一份合约代码。
 
 \begin{lstlisting}[language={},numbers=none,xleftmargin=1.5em,basicstyle=\ttfamily\normalsize]
 npm ci
 npm test
 npm run demo
+npm run web
 \end{lstlisting}
 
-\code{npm test} 在本地测试网络执行测试，\code{npm run demo} 部署一个新实例，使用三个本地账户分别模拟管理员、学员和教师。演示脚本在写交易确认后查询状态，并在结束时断言最终余额与核销状态。
+\noindent 实测环境为 Node.js 22.14.0、npm 10.9.2、Hardhat 2.28.0、ethers 6.15.0 和 Solidity 0.8.28。启动网页后访问 \url{http://127.0.0.1:4173}，在终端按 Ctrl+C 可停止服务。网页与命令行演示的订单状态各自独立。
 
-\subsection{用例和脚本结果}
+\subsection{模拟订单的关键结果}
 
-\noindent\textbf{自动化测试}\quad 本次运行编译 1 个 Solidity 文件，9 项测试全部通过。
+脚本为虚构订单 \code{ORDER-001} 登记 10 课时，模拟单价为每节 100 元。依次确认 \code{L01}、\code{L02}、\code{L03} 后，剩余量依次为 9、8、7 节。管理员撤销存在异议的 \code{L04} 后释放预留。
 
-\vspace{0.6em}
-演示脚本完成部署及交互，退出码为 0。本次部署的本地合约地址如下。
-
-\noindent\hspace*{2em}\code{0x5FbDB2315678afecb367f032d93F642f64180aa3}
-
-下表记录虚构订单 \code{ORDER-001} 的实际交互结果。
-
-\vspace{0.6em}
-\noindent\begin{tabularx}{\linewidth}{@{}P{36mm}P{50mm}Y@{}}
+\vspace{0.5em}
+\noindent\begin{tabularx}{\linewidth}{@{}P{37mm}P{24mm}P{24mm}Y@{}}
 \toprule
-\tabhead{发起角色} & \tabhead{执行操作} & \tabhead{本次观察结果}\\
+\tabhead{执行阶段} & \tabhead{剩余课时} & \tabhead{预留课时} & \tabhead{核对重点}\\
 \midrule
-平台管理员 & 部署并登记 \code{ORDER-001} & 登记总量为 10 节。\\
-课程包教师 & 核销 \code{L01} & 学员查询余额为 9 节。\\
-课程包教师 & 核销 \code{L02} & 学员查询余额为 8 节。\\
-课程包教师 & 核销 \code{L03} & 学员查询余额为 7 节。\\
-课程包教师 & 再次核销 \code{L03} & 合约返回 \code{LessonAlreadyConsumed}。\\
-学员 & 查询余额与 \code{L03} 核销状态 & 余额为 7 节，\code{L03} 已核销。\\
+管理员登记课程包 & 10 & 0 & 初始单价为 10000 分。\\
+学员确认前三节 & 7 & 0 & 课节记录依次进入已核销。\\
+教师提交第四节 & 7 & 1 & 可用量为 6 节。\\
+学员提出异议 & 7 & 1 & 第四节保持占用、等待裁决。\\
+管理员裁决撤销 & 7 & 0 & 恢复可用量，第四节保留为已撤销。\\
+学员申请退款 & 7 & 0 & 订单进入退款审核，自动化测试验证此时无法提交新课节。\\
+管理员批准退款 & 0 & 0 & 订单关闭，已退 7 节、70000 分，已核销仍为 3 节。\\
 \bottomrule
 \end{tabularx}
 
-\subsection{如何复核交互}
+\clearpage
+\section{网页交互记录}
 
-余额的连续变化用于验证每笔成功调用只扣减一节课。最后一行把重复调用的错误与链上查询关联起来，验证原本成功的核销仍有效，且重复尝试没有再次扣减。自动化用例进一步覆盖非指定教师操作、余额用尽和非法参数。
+\noindent\makebox[\linewidth][c]{\screenshot{frontend.png}{153mm}}
+\figurecaption{4}{启动后的学生视图。订单 \code{ORDER-001} 有 8 节剩余课时，其中 1 节已预留，可提交 7 节。}
+
+\subsection{从默认订单复现退款流程}
+
+\noindent\begin{tabularx}{\linewidth}{@{}P{34mm}Y@{}}
+\toprule
+\tabhead{执行角色} & \tabhead{操作与核对点}\\
+\midrule
+学员 & 确认 \code{L03}。剩余从 8 节变为 7 节，预留归零。\\
+教师、学员 & 教师提交 \code{L04}，学员提出异议。课节显示有争议，仍预留 1 节。\\
+管理员 & 撤销 \code{L04}，预留归零，课节记录保留。\\
+学员、管理员 & 学员申请退款，订单冻结。管理员批准后刷新，订单显示已关闭、已核销 3 节、已退 7 节，模拟退款 700 元。\\
+\bottomrule
+\end{tabularx}
+
+浏览器实测还覆盖第二笔订单、两种争议裁决、退款驳回后恢复及刷新和切换订单。窗口宽度为 390 像素时，实测页面无横向溢出。
 
 \clearpage
 \section{结论与小组分工}
 
-本项目把在线课时包的初始登记和逐次消课连接成可复核的处理流程。合约用订单编号定位课时包，用教师地址约束核销权限，用订单内课节编号防止重复扣减。查询和事件为学员及平台提供统一的交付记录，能用余额和课节标记两类数据核对同一笔消课。
+本项目将预付订单的课时登记、授课提交、学员确认、异议裁决与退款审批串联起来。课节提交时预留数量，单次确认和裁决在一笔交易中变更课节与余额。退款审核期间固定订单状态，批准后保留已核销、已撤销和已退的可查询记录。网页、演示脚本和自动化测试共同覆盖该流程。
 
-\subsection{适用条件与限制}
+\subsection{应用条件与限制}
 
-业务侧需要保证每次实际授课只分配一个课节编号，并在系统重试时复用该编号。合约校验的是提交者地址、编号的既有记录与余额，无法核验真实支付和实际出勤。管理员地址、教师地址、课程包总量在登记后固定，录入前需要在链下核对订单数据。公开链上的地址、交易和事件可被外部查询，业务身份关联与教学明细保存在链下。
+合约根据地址、课节标识及角色提交的操作执行规则。真实收款、出勤和争议判断依赖平台证据，支付渠道执行资金交割。订单号与课节号应由平台以稳定、无个人信息的标识生成。管理员审批和裁决权限集中于部署者，演示环境使用单机、短期的 Hardhat 本地链。
 
 \subsection{小组分工}
 
-请按实际参与情况填写姓名、学号、角色和本人完成的工作，只保留实际成员行。
-
-\vspace{0.55em}
-\noindent\begin{tabularx}{\linewidth}{@{}P{26mm}P{34mm}P{32mm}Y@{}}
+\noindent\begin{tabularx}{\linewidth}{@{}P{24mm}P{31mm}P{30mm}Y@{}}
 \toprule
 \tabhead{姓名} & \tabhead{学号} & \tabhead{角色} & \tabhead{实际完成的工作}\\
 \midrule
-待填 & 待填 & 待填 & 待填 \rule{0pt}{2.1em}\\
-待填 & 待填 & 待填 & 待填 \rule{0pt}{2.1em}\\
-待填 & 待填 & 待填 & 待填 \rule{0pt}{2.1em}\\
+待填写 & 待填写 & 待填写 & 待填写 \rule{0pt}{2.1em}\\
+待填写 & 待填写 & 待填写 & 待填写 \rule{0pt}{2.1em}\\
+待填写 & 待填写 & 待填写 & 待填写 \rule{0pt}{2.1em}\\
 \bottomrule
 \end{tabularx}
 
@@ -271,7 +327,6 @@ npm run demo
 
 \clearpage
 \section*{附录\quad 完整合约源码}
-
 
 \noindent 附录对应项目中的 \code{contracts/CoursePackageManager.sol}。
 
